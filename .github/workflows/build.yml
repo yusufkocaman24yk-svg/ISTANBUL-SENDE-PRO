@@ -59,3 +59,4 @@ jobs:
         with:
           name: IstanbulSende-AAB
           path: android/app/build/outputs/bundle/release/app-release.aab
+
