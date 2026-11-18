@@ -70,6 +70,6 @@ jobs:
       - name: Upload AAB Artifact (Google Play)
         uses: actions/upload-artifact@v4
         with:
-          name: Istanbul-Sende-AAB
-          path: dist/Istanbul-Sende.aab
+          name: İstanbul-Sende-AAB
+          path: dist/İstanbul-Sende.aab
 
