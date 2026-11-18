@@ -401,6 +401,13 @@
             color: #64748b;
             line-height: 1.5;
         }
+    
+        #app-toast {
+            position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%);
+            background: rgba(15,23,42,0.95); color: #fff; padding: 10px 18px;
+            border-radius: 20px; font-size: 13px; z-index: 99999; display: none;
+            border: 1px solid rgba(255,255,255,0.15); max-width: 85%; text-align: center;
+        }
     </style>
 </head>
 <body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" ondragstart="return false;">
@@ -491,42 +498,42 @@
         </div>
         <div class="content">
             <div class="list-menu">
-                <a href="https://www.eczaneler.gen.tr/nobetci-istanbul-sultanbeyli" target="_blank" class="list-card">
+                <a href="https://www.eczaneler.gen.tr/nobetci-istanbul-sultanbeyli" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-red"><i class="fa-solid fa-pills"></i></div>
                         <span>Nöbetçi Eczane</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.google.com/maps/search/nöbetçi+eczane+istanbul+sultanbeyli" target="_blank" class="list-card">
+                <a href="https://www.google.com/maps/search/nöbetçi+eczane+istanbul+sultanbeyli" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-green"><i class="fa-solid fa-map-pin"></i></div>
                         <span>Eczane Haritası</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.belnet.bel.tr/sosyal-tesislerimiz" target="_blank" class="list-card">
+                <a href="https://tesislerimiz.ibb.istanbul/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-orange"><i class="fa-solid fa-utensils"></i></div>
                         <span>İBB Sosyal Tesisler Rehberi</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://istanbulkart.istanbul/" target="_blank" class="list-card">
+                <a href="https://istanbulkart.istanbul/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-cyan"><i class="fa-solid fa-map-location-dot"></i></div>
                         <span>İstanbulkart Dolum / Biletmatik Noktaları</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx?m=ISTANBUL" target="_blank" class="list-card">
+                <a href="#" id="weather-link" class="list-card" onclick="openWeather(event)">
                     <div class="list-left">
                         <div class="icon-box bg-blue"><i class="fa-solid fa-cloud-sun-rain"></i></div>
-                        <span>Detaylı Hava Durumu (MGM)</span>
+                        <span id="weather-label">Detaylı Hava Durumu (Konumuma Göre)</span>
                     </div>
-                    <i class="fa-solid fa-chevron-right arrow"></i>
+                    <i class="fa-solid fa-location-crosshairs arrow"></i>
                 </a>
-                <a href="https://kultursanat.istanbul/" target="_blank" class="list-card">
+                <a href="https://kultursanat.istanbul/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-purple"><i class="fa-solid fa-masks-theater"></i></div>
                         <span>Kültür Sanat Etkinlikleri</span>
@@ -547,35 +554,35 @@
         </div>
         <div class="content">
             <div class="list-menu">
-                <a href="https://iett.istanbul/" target="_blank" class="list-card">
+                <a href="https://iett.istanbul/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-orange"><i class="fa-solid fa-bus-simple"></i></div>
                         <span>İETT Otobüs Saatleri</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.metro.istanbul/" target="_blank" class="list-card">
+                <a href="https://www.metro.istanbul/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-blue"><i class="fa-solid fa-train-subway"></i></div>
                         <span>Metro & Tramvay Hatları</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.sehirhatlari.istanbul/" target="_blank" class="list-card">
+                <a href="https://www.sehirhatlari.istanbul/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-cyan"><i class="fa-solid fa-ship"></i></div>
                         <span>Şehir Hatları Vapur Seferleri</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://marmaray.istanbul/marmaray-saatleri/" target="_blank" class="list-card">
+                <a href="https://marmaray.istanbul/marmaray-saatleri/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-purple"><i class="fa-solid fa-train"></i></div>
                         <span>Marmaray Sefer Saatleri</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://istanbulkart.istanbul/" target="_blank" class="list-card">
+                <a href="https://istanbulkart.istanbul/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-green"><i class="fa-solid fa-credit-card"></i></div>
                         <span>Toplu Taşıma Kartı (İstanbulkart)</span>
@@ -596,21 +603,28 @@
         </div>
         <div class="content">
             <div class="list-menu">
-                <a href="https://www.iski.istanbul/tr-TR/ariza-ve-kesintiler" target="_blank" class="list-card">
+                <a href="https://iski.istanbul/abone-hizmetleri/ariza-kesinti/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-blue"><i class="fa-solid fa-faucet-drip"></i></div>
                         <span>İSKİ Su Kesintileri ve Arızalar</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.bedas.com.tr/tr/ariza-ve-planli-kesintiler" target="_blank" class="list-card">
+                <a href="https://www.bedas.com.tr/elektrik-kesintisi-sorgulama" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-orange"><i class="fa-solid fa-bolt"></i></div>
-                        <span>BEDAŞ / AYEDAŞ Elektrik Kesintileri</span>
+                        <span>BEDAŞ Elektrik Kesintileri (Avrupa Yakası)</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.sehirhatlari.istanbul/tr/duyurular/iptal-edilen-seferler-43" target="_blank" class="list-card">
+                <a href="https://online.ayedas.com.tr/elektrik-kesintisi-sorgulama" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-orange"><i class="fa-solid fa-bolt"></i></div>
+                        <span>AYEDAŞ Elektrik Kesintileri (Anadolu Yakası)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://sehirhatlari.istanbul/tr/iptal-seferler" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-red"><i class="fa-solid fa-ship"></i></div>
                         <span>İDO / Şehir Hatları İptal Seferler</span>
@@ -631,21 +645,21 @@
         </div>
         <div class="content">
             <div class="list-menu">
-                <a href="https://uym.ibb.gov.tr/yharita6/" target="_blank" class="list-card">
+                <a href="https://uym.ibb.gov.tr/yharita6/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-pink"><i class="fa-solid fa-video"></i></div>
                         <span>Canlı MOBESE / Kameralar</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://istanbul.yogunlukharitasi.com/" target="_blank" class="list-card">
+                <a href="https://istanbul.yogunlukharitasi.com/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-red"><i class="fa-solid fa-map-location"></i></div>
                         <span>İBB Yoğunluk Trafik Haritası</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://ibb.istanbul/gundem/duyurular/" target="_blank" class="list-card">
+                <a href="https://ibb.istanbul/gundem/duyurular/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-indigo"><i class="fa-solid fa-bullhorn"></i></div>
                         <span>İBB Yol ve Ulaşım Duyuruları</span>
@@ -666,28 +680,28 @@
         </div>
         <div class="content">
             <div class="list-menu">
-                <a href="https://www.turkiye.gov.tr/" target="_blank" class="list-card">
+                <a href="https://www.turkiye.gov.tr/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-red"><i class="fa-solid fa-lock"></i></div>
                         <span>E-Devlet Giriş</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://gib.gov.tr/" target="_blank" class="list-card">
+                <a href="https://gib.gov.tr/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-green"><i class="fa-solid fa-receipt"></i></div>
                         <span>Vergi & Ceza Sorgulama</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://hgsmusteri.ptt.gov.tr/mobil/hgs.jsf" target="_blank" class="list-card">
+                <a href="https://hgsmusteri.ptt.gov.tr/mobil/hgs.jsf" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-orange"><i class="fa-solid fa-car"></i></div>
                         <span>HGS / OGS Bakiye Sorgulama</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://ispark.istanbul/" target="_blank" class="list-card">
+                <a href="https://ispark.istanbul/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-blue"><i class="fa-solid fa-square-p"></i></div>
                         <span>İSPARK Otopark Sorgula</span>
@@ -708,47 +722,47 @@
         </div>
         <div class="content">
             <div class="list-menu">
-                <a href="https://www.google.com/maps/search/Ayasofya-i+Kebir+Cami-i+Şerifi" target="_blank" class="list-card">
+                <a href="https://www.google.com/maps/search/Ayasofya-i+Kebir+Cami-i+Şerifi" class="list-card">
                     <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-mosque"></i></div><span>Ayasofya-i Kebir Cami</span></div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.google.com/maps/search/Topkapı+Sarayı" target="_blank" class="list-card">
+                <a href="https://www.google.com/maps/search/Topkapı+Sarayı" class="list-card">
                     <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-chess-rook"></i></div><span>Topkapı Sarayı</span></div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.google.com/maps/search/Dolmabahçe+Sarayı" target="_blank" class="list-card">
+                <a href="https://www.google.com/maps/search/Dolmabahçe+Sarayı" class="list-card">
                     <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-archway"></i></div><span>Dolmabahçe Sarayı</span></div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.google.com/maps/search/Galata+Kulesi" target="_blank" class="list-card">
+                <a href="https://www.google.com/maps/search/Galata+Kulesi" class="list-card">
                     <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-gopuram"></i></div><span>Galata Kulesi</span></div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.google.com/maps/search/Yerebatan+Sarnıcı" target="_blank" class="list-card">
+                <a href="https://www.google.com/maps/search/Yerebatan+Sarnıcı" class="list-card">
                     <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-water"></i></div><span>Yerebatan Sarnıcı</span></div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.google.com/maps/search/Miniatürk" target="_blank" class="list-card">
+                <a href="https://www.google.com/maps/search/Miniatürk" class="list-card">
                     <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-landmark"></i></div><span>Miniatürk</span></div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.google.com/maps/search/Pierre+Loti" target="_blank" class="list-card">
+                <a href="https://www.google.com/maps/search/Pierre+Loti" class="list-card">
                     <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-mountain"></i></div><span>Pierre Loti Tepesi</span></div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.google.com/maps/search/Kız+Kulesi" target="_blank" class="list-card">
+                <a href="https://www.google.com/maps/search/Kız+Kulesi" class="list-card">
                     <div class="list-left"><div class="icon-box bg-cyan"><i class="fa-solid fa-synagogue"></i></div><span>Kız Kulesi (Üsküdar)</span></div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.google.com/maps/search/Beylerbeyi+Sarayı" target="_blank" class="list-card">
+                <a href="https://www.google.com/maps/search/Beylerbeyi+Sarayı" class="list-card">
                     <div class="list-left"><div class="icon-box bg-cyan"><i class="fa-solid fa-building-columns"></i></div><span>Beylerbeyi Sarayı</span></div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.google.com/maps/search/Anadolu+Kavağı" target="_blank" class="list-card">
+                <a href="https://www.google.com/maps/search/Anadolu+Kavağı" class="list-card">
                     <div class="list-left"><div class="icon-box bg-cyan"><i class="fa-solid fa-anchor"></i></div><span>Anadolu Kavağı & Yoros Kalesi</span></div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <a href="https://www.google.com/maps/search/Çamlıca+Tepesi" target="_blank" class="list-card">
+                <a href="https://www.google.com/maps/search/Çamlıca+Tepesi" class="list-card">
                     <div class="list-left"><div class="icon-box bg-cyan"><i class="fa-solid fa-tree"></i></div><span>Büyük Çamlıca Tepesi</span></div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
@@ -842,6 +856,7 @@
                 </ul>
                 <div style="margin-top:20px; padding-top:15px; border-top:1px solid rgba(255,255,255,0.1); font-size:11px; color:#64748b;">
                     <strong>Bilgilendirme:</strong> Bu uygulama resmi bir kurum değildir. Resmi kurumlara ait hizmetlere yönlendirme yapar.<br><br>
+                    <strong>Kaynaklar ve Atıflar:</strong> Harita verisi © OpenStreetMap katkıcıları (ODbL). Harita kütüphanesi Leaflet (BSD-2). Simgeler Font Awesome Free (CC BY 4.0). Fotoğraflar Unsplash. Hava durumu bilgisi MGM, diğer bilgiler ilgili kurumların kendi sitelerinden gösterilir; marka ve logoların hakları sahiplerine aittir.<br><br>
                     <strong>Geliştirici:</strong> ykocaman59
                 </div>
             </div>
@@ -849,6 +864,8 @@
     </div>
 
 </div>
+
+<div id="app-toast"></div>
 
 <!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -899,39 +916,130 @@
         }, 2200);
     });
 
-    // --- CAPACITOR TELEFON GERİ TUŞU KONTROLÜ ---
-    document.addEventListener('deviceready', () => {
-        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-            const { App, Toast } = window.Capacitor.Plugins;
+    // --- TOAST ---
+    function showToast(msg) {
+        const t = document.getElementById('app-toast');
+        t.textContent = msg;
+        t.style.display = 'block';
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { t.style.display = 'none'; }, 2200);
+    }
 
-            App.addListener('backButton', async () => {
-                // Eğer kullanıcı ana sayfada değilse, önce ana sayfaya döndür
-                if (activePageId !== 'page-home') {
-                    navigateTo('page-home');
-                    return;
-                }
+    // --- UYGULAMA İÇİ TARAYICI (uygulamadan çıkmadan açar) ---
+    function openLink(url) {
+        const cap = window.Capacitor;
+        const Browser = cap && cap.Plugins && cap.Plugins.Browser;
+        if (Browser) {
+            Browser.open({ url: url, presentationStyle: 'fullscreen', toolbarColor: '#0a1128' })
+                .catch(() => window.open(url, '_blank'));
+        } else {
+            window.open(url, '_blank');
+        }
+    }
 
-                // Ana sayfadaysa çift basma kontrolü yap
-                const currentTime = new Date().getTime();
-
-                // 2000 milisaniye (2 saniye) içinde tekrar basılırsa uygulamadan çık
-                if (currentTime - lastTimeBackButtonViaApp < 2000) {
-                    App.exitApp();
-                } else {
-                    lastTimeBackButtonViaApp = currentTime;
-
-                    // Instagram tarzı Toast bildirimi
-                    if (Toast) {
-                        await Toast.show({
-                            text: 'Çıkmak için tekrar geri basın',
-                            duration: 'short',
-                            position: 'bottom'
-                        });
-                    }
-                }
-            });
+    // Sayfadaki tüm http(s) bağlantıları (harita popup'ları dahil) uygulama içi tarayıcıyla açılır
+    document.addEventListener('click', function(e) {
+        const a = e.target.closest && e.target.closest('a[href]');
+        if (!a) return;
+        const href = a.getAttribute('href');
+        if (/^https?:\/\//i.test(href)) {
+            e.preventDefault();
+            openLink(href);
         }
     });
+
+    // --- KONUMA GÖRE MGM HAVA DURUMU ---
+    const MGM_BASE = 'https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx';
+    const ISTANBUL_ILCELER = ['Adalar','Arnavutköy','Ataşehir','Avcılar','Bağcılar','Bahçelievler','Bakırköy','Başakşehir','Bayrampaşa','Beşiktaş','Beykoz','Beylikdüzü','Beyoğlu','Büyükçekmece','Çatalca','Çekmeköy','Esenler','Esenyurt','Eyüpsultan','Fatih','Gaziosmanpaşa','Güngören','Kadıköy','Kağıthane','Kartal','Küçükçekmece','Maltepe','Pendik','Sancaktepe','Sarıyer','Silivri','Sultanbeyli','Sultangazi','Şile','Şişli','Tuzla','Ümraniye','Üsküdar','Zeytinburnu'];
+    // MGM sitesinde farklı yazılan ilçeler
+    const MGM_ILCE_ADI = { 'Adalar': 'Büyükada', 'Eyüpsultan': 'Eyüp' };
+
+    function norm(t) {
+        return (t || '').toString().toLocaleLowerCase('tr')
+            .replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u')
+            .replace(/[^a-z0-9]/g,'');
+    }
+
+    function mgmUrl(il, ilce) {
+        let u = MGM_BASE + '?il=' + encodeURIComponent(il || 'İstanbul');
+        if (ilce) u += '&ilce=' + encodeURIComponent(ilce);
+        return u;
+    }
+
+    function getPosition() {
+        return new Promise((resolve, reject) => {
+            if (!navigator.geolocation) return reject(new Error('no-geo'));
+            navigator.geolocation.getCurrentPosition(resolve, reject,
+                { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+        });
+    }
+
+    async function reverseGeocode(lat, lon) {
+        const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=14&accept-language=tr&lat='
+            + lat + '&lon=' + lon;
+        const r = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        if (!r.ok) throw new Error('geocode-failed');
+        const data = await r.json();
+        const a = data.address || {};
+
+        let il = (a.province || a.state || a.city || '').replace(/\s+(Province|İli|Ili)$/i, '').trim();
+        let ilce = '';
+
+        if (norm(il) === 'istanbul') {
+            il = 'İstanbul';
+            const values = Object.values(a).map(norm);
+            const hit = ISTANBUL_ILCELER.find(n => values.includes(norm(n)));
+            if (hit) ilce = MGM_ILCE_ADI[hit] || hit;
+        } else {
+            ilce = a.county || a.town || a.city_district || a.municipality || a.district || '';
+            if (norm(ilce) === norm(il)) ilce = '';
+        }
+        return { il: il || 'İstanbul', ilce: ilce };
+    }
+
+    async function openWeather(e) {
+        if (e) e.preventDefault();
+        const label = document.getElementById('weather-label');
+        const original = 'Detaylı Hava Durumu (Konumuma Göre)';
+        try {
+            label.textContent = 'Konum alınıyor...';
+            const pos = await getPosition();
+            label.textContent = 'Bölgeniz bulunuyor...';
+            const loc = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
+            showToast('MGM: ' + (loc.ilce ? loc.ilce + ', ' : '') + loc.il);
+            openLink(mgmUrl(loc.il, loc.ilce));
+        } catch (err) {
+            showToast('Konum alınamadı, İstanbul gösteriliyor');
+            openLink(mgmUrl('İstanbul'));
+        } finally {
+            label.textContent = original;
+        }
+    }
+
+    // --- TELEFON GERİ TUŞU ---
+    let backListenerAdded = false;
+    function setupBackButton() {
+        if (backListenerAdded) return;
+        const cap = window.Capacitor;
+        const App = cap && cap.Plugins && cap.Plugins.App;
+        if (!App) return;
+        backListenerAdded = true;
+        App.addListener('backButton', () => {
+            if (activePageId !== 'page-home') {
+                navigateTo('page-home');
+                return;
+            }
+            const now = Date.now();
+            if (now - lastTimeBackButtonViaApp < 2000) {
+                App.exitApp();
+            } else {
+                lastTimeBackButtonViaApp = now;
+                showToast('Çıkmak için tekrar geri basın');
+            }
+        });
+    }
+    document.addEventListener('DOMContentLoaded', setupBackButton);
+    window.addEventListener('load', setupBackButton);
 
     // --- LEAFLET İNTERAKTİF HARİTA KURULUMU ---
     let mapInitialized = false;
@@ -963,7 +1071,7 @@
             poiList.forEach(poi => {
                 L.marker([poi.lat, poi.lng])
                     .addTo(map)
-                    .bindPopup(`<b>${poi.name}</b><br><a href="https://www.google.com/maps/search/${encodeURIComponent(poi.name)}" target="_blank" style="color:#0284c7;">Yol Tarifi Al</a>`);
+                    .bindPopup(`<b>${poi.name}</b><br><a href="https://www.google.com/maps/search/${encodeURIComponent(poi.name)}" style="color:#0284c7;">Yol Tarifi Al</a>`);
             });
 
             mapInitialized = true;
