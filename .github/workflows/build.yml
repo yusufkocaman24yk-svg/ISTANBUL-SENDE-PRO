@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/browser@6 @capacitor/app@6
           npx cap add android
           npx cap sync android
 
