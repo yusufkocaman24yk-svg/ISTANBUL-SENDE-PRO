@@ -1,0 +1,6 @@
+{
+  "appId": "com.noveriax.istanbulsende",
+  "appName": "Istanbul Sende",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
