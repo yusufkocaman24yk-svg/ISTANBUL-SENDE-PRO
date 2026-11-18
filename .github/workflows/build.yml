@@ -43,6 +43,11 @@ jobs:
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" \/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" \/>/' $MANIFEST
 
+      - name: Set versionCode (her derlemede artar, Play icin gerekli)
+        run: |
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          grep -n "versionCode" android/app/build.gradle
+
       - name: Build Debug APK & Release AAB
         working-directory: android
         run: |
@@ -50,10 +55,19 @@ jobs:
           ./gradlew assembleDebug
           ./gradlew bundleRelease
 
-      - name: Sign Release AAB (Test Keystore for Play Store / Testing)
+      - name: Sign Release AAB (sabit anahtar - GitHub Secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias istanbulsende -storepass 123456 -keypass 123456 -dname "CN=Kocaman Yazilim, OU=Mobile, O=Kocaman Yazilim, L=Istanbul, S=Istanbul, C=TR"
-          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release-key.jks -storepass 123456 android/app/build/outputs/bundle/release/app-release.aab istanbulsende
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "HATA: KEYSTORE_BASE64, KEYSTORE_PASSWORD ve KEY_ALIAS secret'lari GitHub'da tanimli degil."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > release-key.jks
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore release-key.jks -storepass "$KEYSTORE_PASSWORD" android/app/build/outputs/bundle/release/app-release.aab "$KEY_ALIAS"
+          rm -f release-key.jks
 
       - name: Rename Outputs to App Name
         run: |
