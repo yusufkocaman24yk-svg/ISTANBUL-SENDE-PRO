@@ -3,219 +3,265 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>İstanbul Sende PRO</title>
+    <title>İSTANBUL SENDE</title>
+    <!-- FontAwesome İkonları -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet.js Harita Kütüphanesi -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <style>
-        :root {
-            --primary: #e11d48;
-            --primary-dark: #be123c;
-            --bg-dark: #0f172a;
-            --card-bg: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --accent: #38bdf8;
-            --success: #10b981;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg-dark); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-        
-        /* Header */
-        header {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            padding: 14px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
-            z-index: 1000;
-        }
-        .brand { display: flex; align-items: center; gap: 10px; }
-        .brand i { color: var(--primary); font-size: 22px; }
-        .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; }
-        .brand span { color: var(--primary); }
-        .loc-btn {
-            background: rgba(56, 189, 248, 0.15);
-            color: var(--accent);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            padding: 7px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
+        /* --- METİN SEÇİMİ VE KOPYALAMAYI ENGELLEME --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            
+            /* Metin seçilmelerini ve kopyalamayı tüm tarayıcılarda kapatır */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
         }
 
-        /* Search Bar */
-        .search-container {
-            padding: 10px 16px;
-            background: var(--bg-dark);
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            z-index: 999;
+        body {
+            background-color: #050a14;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
         }
-        .search-box {
+
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            max-height: 932px;
+            background: linear-gradient(180deg, #0a1128 0%, #030712 100%);
             position: relative;
             display: flex;
-            align-items: center;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            border-radius: 0px;
         }
-        .search-box input {
-            width: 100%;
-            background: var(--card-bg);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: white;
-            padding: 12px 42px 12px 38px;
-            border-radius: 12px;
-            font-size: 14px;
-            outline: none;
-        }
-        .search-box input:focus { border-color: var(--primary); }
-        .search-box .fa-search { position: absolute; left: 13px; color: var(--text-muted); font-size: 14px; }
-        .search-box .clear-btn { position: absolute; right: 12px; color: var(--text-muted); background: none; border: none; font-size: 16px; display: none; cursor: pointer; }
 
-        /* Search Results Dropdown */
-        #searchResults {
-            position: absolute;
-            top: 112px;
-            left: 16px;
-            right: 16px;
-            background: var(--card-bg);
-            border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 12px;
-            max-height: 260px;
-            overflow-y: auto;
-            z-index: 2000;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
-            display: none;
+        @media (min-width: 480px) {
+            .app-container {
+                height: 90vh;
+                border-radius: 35px;
+                border: 4px solid #1e293b;
+            }
         }
-        .result-item {
-            padding: 12px 14px;
-            border-bottom: 1px solid rgba(255,255,255,0.06);
-            cursor: pointer;
+
+        /* --- AÇILIŞ ANİMASYONU (SPLASH SCREEN) --- */
+        #splash-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #0f172a 0%, #030712 100%);
+            z-index: 9999;
             display: flex;
             flex-direction: column;
-            gap: 3px;
-        }
-        .result-item:last-child { border-bottom: none; }
-        .result-item:active { background: rgba(255,255,255,0.08); }
-        .result-title { font-size: 13px; font-weight: 600; color: #fff; }
-        .result-sub { font-size: 11px; color: var(--text-muted); }
-
-        /* Category Pills */
-        .categories {
-            display: flex;
-            gap: 8px;
-            padding: 8px 16px;
-            overflow-x: auto;
-            scrollbar-width: none;
-            background: var(--bg-dark);
-        }
-        .categories::-webkit-scrollbar { display: none; }
-        .cat-pill {
-            background: var(--card-bg);
-            color: var(--text-muted);
-            border: 1px solid rgba(255,255,255,0.08);
-            padding: 7px 13px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            white-space: nowrap;
-            display: flex;
+            justify-content: center;
             align-items: center;
-            gap: 6px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .cat-pill.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
+            transition: opacity 0.6s ease-out, visibility 0.6s;
         }
 
-        /* Main Views */
-        .view-container { flex: 1; position: relative; overflow: hidden; }
-        .view { position: absolute; inset: 0; display: none; flex-direction: column; overflow-y: auto; }
-        .view.active { display: flex; }
-
-        /* Map */
-        #map { width: 100%; height: 100%; z-index: 1; }
-        .map-overlay-card {
-            position: absolute;
-            bottom: 16px;
-            left: 16px;
-            right: 16px;
-            background: rgba(30, 41, 59, 0.96);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.12);
-            border-radius: 16px;
-            padding: 14px;
-            z-index: 1000;
-            display: none;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        #splash-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
         }
-        .overlay-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-        .overlay-title { font-size: 15px; font-weight: 700; }
-        .overlay-addr { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
-        .overlay-actions { display: flex; gap: 8px; }
-        .btn-action {
-            flex: 1;
-            padding: 10px;
-            border-radius: 10px;
-            border: none;
-            font-size: 12px;
-            font-weight: 700;
+
+        .splash-logo-box {
+            position: relative;
+            width: 100px;
+            height: 100px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            cursor: pointer;
-            text-decoration: none;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(168, 85, 247, 0.2));
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+            margin-bottom: 20px;
+            animation: pulseGlow 2s infinite alternate;
         }
-        .btn-yandex { background: #ffcc00; color: #000; }
-        .btn-fav { background: rgba(255,255,255,0.1); color: #fff; }
 
-        /* Districts List */
-        .list-padding { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-        .side-tabs { display: flex; gap: 8px; margin-bottom: 4px; }
-        .side-tab {
-            flex: 1;
-            padding: 10px;
+        .splash-logo-box i {
+            font-size: 48px;
+            color: #38bdf8;
+            filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+        }
+
+        .splash-title {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            margin-bottom: 6px;
+        }
+
+        .splash-subtitle {
+            font-size: 12px;
+            color: #94a3b8;
+            letter-spacing: 1px;
+        }
+
+        .splash-loader {
+            margin-top: 35px;
+            width: 28px;
+            height: 28px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid #38bdf8;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.2); }
+            100% { box-shadow: 0 0 40px rgba(168, 85, 247, 0.5); }
+        }
+
+        /* --- SAYFA YAPISI --- */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease-in-out;
+            transform: translateX(30px);
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(0);
+        }
+
+        /* --- HEADER / BANNER ALANI --- */
+        .header-banner {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px;
+            box-shadow: inset 0 -40px 40px #0a1128;
+        }
+
+        .header-banner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(180deg, rgba(10, 17, 40, 0.2) 0%, rgba(10, 17, 40, 0.95) 100%);
+        }
+
+        .header-title {
+            position: relative;
+            z-index: 2;
             text-align: center;
-            background: var(--card-bg);
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-muted);
-            cursor: pointer;
-            border: 1px solid rgba(255,255,255,0.06);
         }
-        .side-tab.active { background: var(--primary); color: white; }
-        .district-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .district-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(255,255,255,0.07);
-            border-radius: 12px;
-            padding: 12px;
-            cursor: pointer;
-            transition: 0.15s;
-        }
-        .district-card:active { transform: scale(0.98); border-color: var(--primary); }
-        .district-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-        .district-meta { font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; }
 
-        /* Emergency & Transport Cards */
-        .info-card {
-            background: var(--card-bg);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 14px;
-            padding: 14px;
+        .header-title h1 {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+        }
+
+        .header-title p {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        /* --- GERİ BUTONU & ÜST BAŞLIK --- */
+        .top-nav {
+            position: relative;
+            z-index: 10;
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            padding: 15px 20px;
+            background: transparent;
         }
-        .info-left { display: flex; align-items: center; gap: 12px; }
-        .info-icon {
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+        }
+
+        .page-header-title {
+            margin-left: 15px;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- MENÜ İÇERİK & GRID SİSTEMİ --- */
+        .content {
+            padding: 15px 20px;
+            flex: 1;
+        }
+
+        .grid-menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .grid-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.8) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 15px 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(10px);
+        }
+
+        .grid-card:active {
+            transform: scale(0.96);
+            background: rgba(51, 65, 85, 0.8);
+        }
+
+        .icon-box {
             width: 42px;
             height: 42px;
             border-radius: 12px;
@@ -223,434 +269,709 @@
             align-items: center;
             justify-content: center;
             font-size: 18px;
-        }
-        .call-btn {
-            background: var(--success);
-            color: white;
-            padding: 8px 14px;
-            border-radius: 10px;
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
         }
 
-        /* Bottom Nav */
-        nav {
-            background: var(--card-bg);
-            border-top: 1px solid rgba(255,255,255,0.08);
-            display: flex;
-            justify-content: space-around;
-            padding: 8px 0 10px;
-            z-index: 1000;
+        .grid-card span {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.2;
+            color: #f1f5f9;
         }
-        .nav-item {
+
+        .list-menu {
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            color: var(--text-muted);
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            flex: 1;
+            gap: 12px;
         }
-        .nav-item i { font-size: 18px; }
-        .nav-item.active { color: var(--primary); }
 
-        /* Toast */
-        #toast {
-            position: fixed;
-            top: 70px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #10b981;
-            color: white;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 12px;
+        .list-card {
+            background: linear-gradient(90deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.8) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .list-card:active {
+            transform: scale(0.98);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+
+        .list-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .list-left span {
+            font-size: 14px;
             font-weight: 600;
-            z-index: 3000;
-            display: none;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .list-card i.arrow {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .full-card {
+            grid-column: span 2;
+            background: linear-gradient(90deg, #881337 0%, #4c0519 100%);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            justify-content: center;
+            padding: 16px;
+            margin-top: 5px;
+        }
+
+        .emergency-card {
+            background: linear-gradient(90deg, #991b1b 0%, #450a0a 100%);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            color: white;
+            margin-bottom: 12px;
+        }
+
+        .emergency-card .num {
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .emergency-card .desc {
+            font-size: 12px;
+            color: #fca5a5;
+        }
+
+        /* Renk Paletleri */
+        .bg-orange { background: linear-gradient(135deg, #f97316, #ea580c); }
+        .bg-blue   { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .bg-pink   { background: linear-gradient(135deg, #ec4899, #db2777); }
+        .bg-green  { background: linear-gradient(135deg, #10b981, #059669); }
+        .bg-purple { background: linear-gradient(135deg, #a855f7, #9333ea); }
+        .bg-cyan   { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+        .bg-red    { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .bg-indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+        .bg-yellow { background: linear-gradient(135deg, #eab308, #ca8a04); }
+
+        #map {
+            width: 100%;
+            height: 380px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 15px;
+            z-index: 1;
+        }
+
+        .leaflet-tile-container {
+            filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3);
+        }
+
+        /* --- BİLGİLENDİRME & FOOTER ALANI --- */
+        .footer-info-box {
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            text-align: center;
+        }
+
+        .footer-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #38bdf8;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .footer-notice {
+            font-size: 10px;
+            color: #64748b;
+            line-height: 1.5;
         }
     </style>
 </head>
-<body>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" ondragstart="return false;">
 
-<div id="toast">Bildirim</div>
+<div class="app-container">
 
-<header>
-    <div class="brand">
-        <i class="fa-solid fa-mosque"></i>
-        <h1>İSTANBUL <span>SENDE</span></h1>
+    <!-- ================= AÇILIŞ EKRANI (SPLASH SCREEN) ================= -->
+    <div id="splash-screen">
+        <div class="splash-logo-box">
+            <i class="fa-solid fa-gopuram"></i>
+        </div>
+        <div class="splash-title">İSTANBUL SENDE</div>
+        <div class="splash-subtitle">Şehrin Rehberi Yanında</div>
+        <div class="splash-loader"></div>
     </div>
-    <button class="loc-btn" onclick="locateUser()">
-        <i class="fa-solid fa-location-crosshairs"></i> Konumum
-    </button>
-</header>
 
-<div class="search-container">
-    <div class="search-box">
-        <i class="fa-solid fa-search"></i>
-        <input type="text" id="searchInput" placeholder="Mahalle, cadde, sokak veya mekan ara..." oninput="handleSearch(this.value)">
-        <button class="clear-btn" id="clearSearch" onclick="clearSearchInput()"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-</div>
-
-<div id="searchResults"></div>
-
-<div class="categories">
-    <div class="cat-pill active" onclick="searchCategory('eczane', this)"><i class="fa-solid fa-staff-snake"></i> Nöbetçi/Eczane</div>
-    <div class="cat-pill" onclick="searchCategory('hastane', this)"><i class="fa-solid fa-hospital"></i> Hastane</div>
-    <div class="cat-pill" onclick="searchCategory('metro', this)"><i class="fa-solid fa-train-subway"></i> Metro / Marmaray</div>
-    <div class="cat-pill" onclick="searchCategory('akaryakıt', this)"><i class="fa-solid fa-gas-pump"></i> Akaryakıt</div>
-    <div class="cat-pill" onclick="searchCategory('atm', this)"><i class="fa-solid fa-credit-card"></i> ATM</div>
-    <div class="cat-pill" onclick="searchCategory('cami', this)"><i class="fa-solid fa-mosque"></i> Cami</div>
-</div>
-
-<div class="view-container">
-    <!-- MAP VIEW -->
-    <div id="view-map" class="view active">
-        <div id="map"></div>
-        <div class="map-overlay-card" id="placeCard">
-            <div class="overlay-header">
-                <div>
-                    <div class="overlay-title" id="placeTitle">Seçilen Konum</div>
-                    <div class="overlay-addr" id="placeAddr">İstanbul, Türkiye</div>
-                </div>
-                <button onclick="closePlaceCard()" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+    <!-- ================= ANA SAYFA ================= -->
+    <div id="page-home" class="page active">
+        <div class="header-banner" style="background-image: url('https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?q=80&w=800');">
+            <div class="header-title">
+                <h1>İSTANBUL SENDE</h1>
+                <p>Şehrin tüm ihtiyaçları tek uygulamada!</p>
             </div>
-            <div class="overlay-actions">
-                <a id="yandexNavBtn" href="#" target="_blank" class="btn-action btn-yandex">
-                    <i class="fa-solid fa-route"></i> Yandex Rota Başlat
+        </div>
+
+        <div class="content">
+            <div class="grid-menu">
+                <div class="grid-card" onclick="navigateTo('page-gunluk')">
+                    <div class="icon-box bg-orange"><i class="fa-solid fa-city"></i></div>
+                    <span>Günlük Yaşam</span>
+                </div>
+                <div class="grid-card" onclick="navigateTo('page-ulasim')">
+                    <div class="icon-box bg-blue"><i class="fa-solid fa-bus"></i></div>
+                    <span>Ulaşım</span>
+                </div>
+                <div class="grid-card" onclick="navigateTo('page-duyurular')">
+                    <div class="icon-box bg-yellow"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <span>Duyurular & Kesintiler</span>
+                </div>
+                <div class="grid-card" onclick="navigateTo('page-trafik')">
+                    <div class="icon-box bg-pink"><i class="fa-solid fa-traffic-light"></i></div>
+                    <span>Trafik</span>
+                </div>
+                <div class="grid-card" onclick="navigateTo('page-belediye')">
+                    <div class="icon-box bg-green"><i class="fa-solid fa-building-columns"></i></div>
+                    <span>Belediye Hizmetleri</span>
+                </div>
+                <div class="grid-card" onclick="navigateTo('page-gezilecek')">
+                    <div class="icon-box bg-purple"><i class="fa-solid fa-monument"></i></div>
+                    <span>Gezilecek Yerler</span>
+                </div>
+                <div class="grid-card" onclick="navigateTo('page-harita')">
+                    <div class="icon-box bg-cyan"><i class="fa-solid fa-map-location-dot"></i></div>
+                    <span>İnteraktif Harita</span>
+                </div>
+                <div class="grid-card full-card" onclick="navigateTo('page-acil')">
+                    <div class="icon-box bg-red"><i class="fa-solid fa-phone-volume"></i></div>
+                    <span>Acil İletişim</span>
+                </div>
+            </div>
+
+            <div class="list-menu" style="margin-top: 15px;">
+                <div class="list-card" onclick="navigateTo('page-hakkimda')">
+                    <div class="list-left">
+                        <div class="icon-box bg-indigo" style="width:32px; height:32px; font-size:14px;"><i class="fa-solid fa-circle-info"></i></div>
+                        <span>Hakkımda & Bilgi</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </div>
+            </div>
+
+            <div class="footer-info-box">
+                <div class="footer-title">İstanbul her zaman sende</div>
+                <div class="footer-notice">
+                    <strong>Önemli Bilgilendirme:</strong> Bu web sitesi hiçbir kamu kurum veya kuruluşu ile resmi bağı bulunmayan, bağımsız bir açık kaynak yönlendirme rehberidir. Sitedeki bağlantılar kullanıcıları doğrudan ilgili kurumların resmi adreslerine ulaştırır.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= GÜNLÜK YAŞAM ================= -->
+    <div id="page-gunluk" class="page">
+        <div class="header-banner" style="background-image: url('https://images.unsplash.com/photo-1527838832700-548952014028?q=80&w=800');">
+            <div class="top-nav">
+                <div class="back-btn" onclick="navigateTo('page-home')"><i class="fa-solid fa-chevron-left"></i></div>
+                <div class="page-header-title"><i class="fa-solid fa-city" style="color: #f97316;"></i> Günlük Yaşam</div>
+            </div>
+        </div>
+        <div class="content">
+            <div class="list-menu">
+                <a href="https://www.eczaneler.gen.tr/nobetci-istanbul-sultanbeyli" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-red"><i class="fa-solid fa-pills"></i></div>
+                        <span>Nöbetçi Eczane</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
-                <button class="btn-action btn-fav" onclick="saveCurrentFavorite()">
-                    <i class="fa-solid fa-bookmark"></i> Kaydet
-                </button>
+                <a href="https://www.google.com/maps/search/nöbetçi+eczane+istanbul+sultanbeyli" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-green"><i class="fa-solid fa-map-pin"></i></div>
+                        <span>Eczane Haritası</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.belnet.bel.tr/sosyal-tesislerimiz" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-orange"><i class="fa-solid fa-utensils"></i></div>
+                        <span>İBB Sosyal Tesisler Rehberi</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://istanbulkart.istanbul/" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-cyan"><i class="fa-solid fa-map-location-dot"></i></div>
+                        <span>İstanbulkart Dolum / Biletmatik Noktaları</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx?m=ISTANBUL" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-blue"><i class="fa-solid fa-cloud-sun-rain"></i></div>
+                        <span>Detaylı Hava Durumu (MGM)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://kultursanat.istanbul/" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-purple"><i class="fa-solid fa-masks-theater"></i></div>
+                        <span>Kültür Sanat Etkinlikleri</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
             </div>
         </div>
     </div>
 
-    <!-- DISTRICTS VIEW -->
-    <div id="view-districts" class="view">
-        <div class="list-padding">
-            <div class="side-tabs">
-                <div class="side-tab active" onclick="filterDistricts('ALL', this)">Tümü (39)</div>
-                <div class="side-tab" onclick="filterDistricts('ANADOLU', this)">Anadolu (14)</div>
-                <div class="side-tab" onclick="filterDistricts('AVRUPA', this)">Avrupa (25)</div>
+    <!-- ================= ULAŞIM ================= -->
+    <div id="page-ulasim" class="page">
+        <div class="header-banner" style="background-image: url('https://images.unsplash.com/photo-1569263979104-865ab7cd8d13?q=80&w=800');">
+            <div class="top-nav">
+                <div class="back-btn" onclick="navigateTo('page-home')"><i class="fa-solid fa-chevron-left"></i></div>
+                <div class="page-header-title"><i class="fa-solid fa-bus" style="color: #3b82f6;"></i> Ulaşım</div>
             </div>
-            <div class="district-grid" id="districtGrid"></div>
+        </div>
+        <div class="content">
+            <div class="list-menu">
+                <a href="https://iett.istanbul/" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-orange"><i class="fa-solid fa-bus-simple"></i></div>
+                        <span>İETT Otobüs Saatleri</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.metro.istanbul/" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-blue"><i class="fa-solid fa-train-subway"></i></div>
+                        <span>Metro & Tramvay Hatları</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.sehirhatlari.istanbul/" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-cyan"><i class="fa-solid fa-ship"></i></div>
+                        <span>Şehir Hatları Vapur Seferleri</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://marmaray.istanbul/marmaray-saatleri/" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-purple"><i class="fa-solid fa-train"></i></div>
+                        <span>Marmaray Sefer Saatleri</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://istanbulkart.istanbul/" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-green"><i class="fa-solid fa-credit-card"></i></div>
+                        <span>Toplu Taşıma Kartı (İstanbulkart)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+            </div>
         </div>
     </div>
 
-    <!-- FAVORITES VIEW -->
-    <div id="view-favs" class="view">
-        <div class="list-padding" id="favList"></div>
-    </div>
-
-    <!-- GUIDE / EMERGENCY VIEW -->
-    <div id="view-guide" class="view">
-        <div class="list-padding">
-            <h3 style="font-size:15px;color:#94a3b8;">Acil & Belediye Hatları</h3>
-            <div class="info-card">
-                <div class="info-left">
-                    <div class="info-icon" style="background:rgba(225,29,72,0.15);color:#e11d48;"><i class="fa-solid fa-truck-medical"></i></div>
-                    <div>
-                        <div style="font-weight:700;font-size:14px;">112 Acil Çağrı Merkezi</div>
-                        <div style="font-size:12px;color:#94a3b8;">Ambulans, Polis, İtfaiye</div>
-                    </div>
-                </div>
-                <a href="tel:112" class="call-btn">Ara</a>
+    <!-- ================= DUYURULAR & KESİNTİLER ================= -->
+    <div id="page-duyurular" class="page">
+        <div class="header-banner" style="background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800');">
+            <div class="top-nav">
+                <div class="back-btn" onclick="navigateTo('page-home')"><i class="fa-solid fa-chevron-left"></i></div>
+                <div class="page-header-title"><i class="fa-solid fa-triangle-exclamation" style="color: #eab308;"></i> Duyurular & Kesintiler</div>
             </div>
-            <div class="info-card">
-                <div class="info-left">
-                    <div class="info-icon" style="background:rgba(56,189,248,0.15);color:#38bdf8;"><i class="fa-solid fa-headset"></i></div>
-                    <div>
-                        <div style="font-weight:700;font-size:14px;">ALO 153 Beyaz Masa</div>
-                        <div style="font-size:12px;color:#94a3b8;">İBB Çözüm Merkezi & Ulaşım</div>
+        </div>
+        <div class="content">
+            <div class="list-menu">
+                <a href="https://www.iski.istanbul/tr-TR/ariza-ve-kesintiler" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-blue"><i class="fa-solid fa-faucet-drip"></i></div>
+                        <span>İSKİ Su Kesintileri ve Arızalar</span>
                     </div>
-                </div>
-                <a href="tel:153" class="call-btn">Ara</a>
-            </div>
-            <div class="info-card">
-                <div class="info-left">
-                    <div class="info-icon" style="background:rgba(245,158,11,0.15);color:#f59e0b;"><i class="fa-solid fa-fire-flame-simple"></i></div>
-                    <div>
-                        <div style="font-weight:700;font-size:14px;">187 Doğalgaz Arıza</div>
-                        <div style="font-size:12px;color:#94a3b8;">İGDAŞ Acil Müdahale</div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.bedas.com.tr/tr/ariza-ve-planli-kesintiler" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-orange"><i class="fa-solid fa-bolt"></i></div>
+                        <span>BEDAŞ / AYEDAŞ Elektrik Kesintileri</span>
                     </div>
-                </div>
-                <a href="tel:187" class="call-btn">Ara</a>
-            </div>
-            <div class="info-card">
-                <div class="info-left">
-                    <div class="info-icon" style="background:rgba(16,185,129,0.15);color:#10b981;"><i class="fa-solid fa-droplet"></i></div>
-                    <div>
-                        <div style="font-weight:700;font-size:14px;">ALO 185 İSKİ</div>
-                        <div style="font-size:12px;color:#94a3b8;">Su ve Kanalizasyon Arıza</div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.sehirhatlari.istanbul/tr/duyurular/iptal-edilen-seferler-43" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-red"><i class="fa-solid fa-ship"></i></div>
+                        <span>İDO / Şehir Hatları İptal Seferler</span>
                     </div>
-                </div>
-                <a href="tel:185" class="call-btn">Ara</a>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
             </div>
         </div>
     </div>
+
+    <!-- ================= TRAFİK ================= -->
+    <div id="page-trafik" class="page">
+        <div class="header-banner" style="background-image: url('https://images.unsplash.com/photo-1506521781263-d8422e82f27a?q=80&w=800');">
+            <div class="top-nav">
+                <div class="back-btn" onclick="navigateTo('page-home')"><i class="fa-solid fa-chevron-left"></i></div>
+                <div class="page-header-title"><i class="fa-solid fa-traffic-light" style="color: #ec4899;"></i> Trafik</div>
+            </div>
+        </div>
+        <div class="content">
+            <div class="list-menu">
+                <a href="https://uym.ibb.gov.tr/yharita6/" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-pink"><i class="fa-solid fa-video"></i></div>
+                        <span>Canlı MOBESE / Kameralar</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://istanbul.yogunlukharitasi.com/" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-red"><i class="fa-solid fa-map-location"></i></div>
+                        <span>İBB Yoğunluk Trafik Haritası</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://ibb.istanbul/gundem/duyurular/" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-indigo"><i class="fa-solid fa-bullhorn"></i></div>
+                        <span>İBB Yol ve Ulaşım Duyuruları</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= BELEDİYE HİZMETLERİ ================= -->
+    <div id="page-belediye" class="page">
+        <div class="header-banner" style="background-image: url('https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=80&w=800');">
+            <div class="top-nav">
+                <div class="back-btn" onclick="navigateTo('page-home')"><i class="fa-solid fa-chevron-left"></i></div>
+                <div class="page-header-title"><i class="fa-solid fa-building-columns" style="color: #10b981;"></i> Belediye Hizmetleri</div>
+            </div>
+        </div>
+        <div class="content">
+            <div class="list-menu">
+                <a href="https://www.turkiye.gov.tr/" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-red"><i class="fa-solid fa-lock"></i></div>
+                        <span>E-Devlet Giriş</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://gib.gov.tr/" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-green"><i class="fa-solid fa-receipt"></i></div>
+                        <span>Vergi & Ceza Sorgulama</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://hgsmusteri.ptt.gov.tr/mobil/hgs.jsf" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-orange"><i class="fa-solid fa-car"></i></div>
+                        <span>HGS / OGS Bakiye Sorgulama</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://ispark.istanbul/" target="_blank" class="list-card">
+                    <div class="list-left">
+                        <div class="icon-box bg-blue"><i class="fa-solid fa-square-p"></i></div>
+                        <span>İSPARK Otopark Sorgula</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= GEZİLECEK YERLER ================= -->
+    <div id="page-gezilecek" class="page">
+        <div class="header-banner" style="background-image: url('https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?q=80&w=800');">
+            <div class="top-nav">
+                <div class="back-btn" onclick="navigateTo('page-home')"><i class="fa-solid fa-chevron-left"></i></div>
+                <div class="page-header-title"><i class="fa-solid fa-monument" style="color: #a855f7;"></i> Gezilecek Yerler</div>
+            </div>
+        </div>
+        <div class="content">
+            <div class="list-menu">
+                <a href="https://www.google.com/maps/search/Ayasofya-i+Kebir+Cami-i+Şerifi" target="_blank" class="list-card">
+                    <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-mosque"></i></div><span>Ayasofya-i Kebir Cami</span></div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.google.com/maps/search/Topkapı+Sarayı" target="_blank" class="list-card">
+                    <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-chess-rook"></i></div><span>Topkapı Sarayı</span></div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.google.com/maps/search/Dolmabahçe+Sarayı" target="_blank" class="list-card">
+                    <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-archway"></i></div><span>Dolmabahçe Sarayı</span></div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.google.com/maps/search/Galata+Kulesi" target="_blank" class="list-card">
+                    <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-gopuram"></i></div><span>Galata Kulesi</span></div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.google.com/maps/search/Yerebatan+Sarnıcı" target="_blank" class="list-card">
+                    <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-water"></i></div><span>Yerebatan Sarnıcı</span></div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.google.com/maps/search/Miniatürk" target="_blank" class="list-card">
+                    <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-landmark"></i></div><span>Miniatürk</span></div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.google.com/maps/search/Pierre+Loti" target="_blank" class="list-card">
+                    <div class="list-left"><div class="icon-box bg-purple"><i class="fa-solid fa-mountain"></i></div><span>Pierre Loti Tepesi</span></div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.google.com/maps/search/Kız+Kulesi" target="_blank" class="list-card">
+                    <div class="list-left"><div class="icon-box bg-cyan"><i class="fa-solid fa-synagogue"></i></div><span>Kız Kulesi (Üsküdar)</span></div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.google.com/maps/search/Beylerbeyi+Sarayı" target="_blank" class="list-card">
+                    <div class="list-left"><div class="icon-box bg-cyan"><i class="fa-solid fa-building-columns"></i></div><span>Beylerbeyi Sarayı</span></div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.google.com/maps/search/Anadolu+Kavağı" target="_blank" class="list-card">
+                    <div class="list-left"><div class="icon-box bg-cyan"><i class="fa-solid fa-anchor"></i></div><span>Anadolu Kavağı & Yoros Kalesi</span></div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+                <a href="https://www.google.com/maps/search/Çamlıca+Tepesi" target="_blank" class="list-card">
+                    <div class="list-left"><div class="icon-box bg-cyan"><i class="fa-solid fa-tree"></i></div><span>Büyük Çamlıca Tepesi</span></div>
+                    <i class="fa-solid fa-chevron-right arrow"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= İNTERAKTİF HARİTA ================= -->
+    <div id="page-harita" class="page">
+        <div class="top-nav" style="background: #0a1128;">
+            <div class="back-btn" onclick="navigateTo('page-home')"><i class="fa-solid fa-chevron-left"></i></div>
+            <div class="page-header-title"><i class="fa-solid fa-map-location-dot" style="color: #06b6d4;"></i> İnteraktif Harita</div>
+        </div>
+        <div class="content">
+            <div id="map"></div>
+            <div class="list-menu">
+                <div class="list-card" onclick="alert('Konum izni verildikten sonra en yakın noktalar sıralanır.')">
+                    <div class="list-left">
+                        <div class="icon-box bg-cyan"><i class="fa-solid fa-location-crosshairs"></i></div>
+                        <span>Yakınımdakileri Bul</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ACİL İLETİŞİM ================= -->
+    <div id="page-acil" class="page">
+        <div class="header-banner" style="background-image: url('https://images.unsplash.com/photo-1587745416684-47953f16f02f?q=80&w=800');">
+            <div class="top-nav">
+                <div class="back-btn" onclick="navigateTo('page-home')"><i class="fa-solid fa-chevron-left"></i></div>
+                <div class="page-header-title"><i class="fa-solid fa-phone-volume" style="color: #ef4444;"></i> Acil İletişim</div>
+            </div>
+        </div>
+        <div class="content">
+            <p style="font-size: 12px; color:#94a3b8; text-align:center; margin-bottom:15px;">Acil durumlarda doğrudan aramak için numaralara dokunun.</p>
+            
+            <a href="tel:112" class="emergency-card">
+                <div>
+                    <div class="num">🚑 112</div>
+                    <div class="desc">Ambulans / Acil Çağrı Merkezi</div>
+                </div>
+                <i class="fa-solid fa-phone-flip" style="font-size: 20px;"></i>
+            </a>
+
+            <a href="tel:155" class="emergency-card">
+                <div>
+                    <div class="num">👮 155</div>
+                    <div class="desc">Polis İmdat</div>
+                </div>
+                <i class="fa-solid fa-phone-flip" style="font-size: 20px;"></i>
+            </a>
+
+            <a href="tel:110" class="emergency-card">
+                <div>
+                    <div class="num">🔥 110</div>
+                    <div class="desc">İtfaiye</div>
+                </div>
+                <i class="fa-solid fa-phone-flip" style="font-size: 20px;"></i>
+            </a>
+
+            <a href="tel:156" class="emergency-card">
+                <div>
+                    <div class="num">🚓 156</div>
+                    <div class="desc">Jandarma</div>
+                </div>
+                <i class="fa-solid fa-phone-flip" style="font-size: 20px;"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- ================= HAKKIMDA ================= -->
+    <div id="page-hakkimda" class="page">
+        <div class="top-nav" style="background: #0a1128;">
+            <div class="back-btn" onclick="navigateTo('page-home')"><i class="fa-solid fa-chevron-left"></i></div>
+            <div class="page-header-title"><i class="fa-solid fa-circle-info" style="color: #6366f1;"></i> Hakkımda</div>
+        </div>
+        <div class="content" style="padding-top:10px;">
+            <div style="background: rgba(30, 41, 59, 0.6); padding: 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);">
+                <h2 style="font-size: 20px; color: #38bdf8; margin-bottom: 10px;">İstanbul Sende</h2>
+                <p style="font-size: 13px; color: #cbd5e1; line-height: 1.6; margin-bottom: 15px;">
+                    İstanbul Sende, kullanıcıların günlük ihtiyaç duyduğu bilgilere hızlı erişmesini sağlayan bağımsız bir platformdur. Resmi kurumların sunduğu hizmetlere tek noktadan ulaşım kolaylığı sağlar.
+                </p>
+                <h4 style="font-size: 14px; color: #fff; margin-bottom: 8px;">Avantajları:</h4>
+                <ul style="font-size: 13px; color: #94a3b8; padding-left: 20px; line-height: 1.8;">
+                    <li>Tek sayfadan hızlı erişim</li>
+                    <li>Zaman kazandırır</li>
+                    <li>Mobil uyumlu ve pratik kullanım</li>
+                    <li>Farklı hizmetleri tek yerde toplar</li>
+                    <li>Ücretsiz danışmanlık</li>
+                </ul>
+                <div style="margin-top:20px; padding-top:15px; border-top:1px solid rgba(255,255,255,0.1); font-size:11px; color:#64748b;">
+                    <strong>Bilgilendirme:</strong> Bu uygulama resmi bir kurum değildir. Resmi kurumlara ait hizmetlere yönlendirme yapar.<br><br>
+                    <strong>Geliştirici:</strong> ykocaman59
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
-<nav>
-    <div class="nav-item active" onclick="switchView('map', this)">
-        <i class="fa-solid fa-map-location-dot"></i>
-        <span>Harita</span>
-    </div>
-    <div class="nav-item" onclick="switchView('districts', this)">
-        <i class="fa-solid fa-city"></i>
-        <span>39 İlçe</span>
-    </div>
-    <div class="nav-item" onclick="switchView('favs', this)">
-        <i class="fa-solid fa-bookmark"></i>
-        <span>Kayıtlılar</span>
-    </div>
-    <div class="nav-item" onclick="switchView('guide', this)">
-        <i class="fa-solid fa-phone-volume"></i>
-        <span>Rehber</span>
-    </div>
-</nav>
-
+<!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- Capacitor JS -->
+<script src="capacitor.js"></script>
+
 <script>
-    const DISTRICTS = [
-        { name: "Sultanbeyli", side: "ANADOLU", lat: 40.9607, lon: 29.2707, pop: "360 Bin" },
-        { name: "Kadıköy", side: "ANADOLU", lat: 40.9901, lon: 29.0291, pop: "467 Bin" },
-        { name: "Üsküdar", side: "ANADOLU", lat: 41.0234, lon: 29.0152, pop: "517 Bin" },
-        { name: "Ümraniye", side: "ANADOLU", lat: 41.0164, lon: 29.1248, pop: "723 Bin" },
-        { name: "Pendik", side: "ANADOLU", lat: 40.8794, lon: 29.2581, pop: "743 Bin" },
-        { name: "Kartal", side: "ANADOLU", lat: 40.8886, lon: 29.1856, pop: "475 Bin" },
-        { name: "Maltepe", side: "ANADOLU", lat: 40.9357, lon: 29.1551, pop: "523 Bin" },
-        { name: "Ataşehir", side: "ANADOLU", lat: 40.9923, lon: 29.1244, pop: "416 Bin" },
-        { name: "Sancaktepe", side: "ANADOLU", lat: 41.0021, lon: 29.2319, pop: "492 Bin" },
-        { name: "Tuzla", side: "ANADOLU", lat: 40.8161, lon: 29.3006, pop: "293 Bin" },
-        { name: "Çekmeköy", side: "ANADOLU", lat: 41.0333, lon: 29.1833, pop: "299 Bin" },
-        { name: "Beykoz", side: "ANADOLU", lat: 41.1239, lon: 29.1083, pop: "245 Bin" },
-        { name: "Şile", side: "ANADOLU", lat: 41.1744, lon: 29.6125, pop: "48 Bin" },
-        { name: "Adalar", side: "ANADOLU", lat: 40.8761, lon: 29.0908, pop: "16 Bin" },
-        { name: "Fatih", side: "AVRUPA", lat: 41.0186, lon: 28.9397, pop: "356 Bin" },
-        { name: "Beşiktaş", side: "AVRUPA", lat: 41.0422, lon: 29.0067, pop: "169 Bin" },
-        { name: "Beyoğlu", side: "AVRUPA", lat: 41.0369, lon: 28.9775, pop: "218 Bin" },
-        { name: "Şişli", side: "AVRUPA", lat: 41.0602, lon: 28.9877, pop: "264 Bin" },
-        { name: "Bakırköy", side: "AVRUPA", lat: 40.9808, lon: 28.8772, pop: "220 Bin" },
-        { name: "Esenyurt", side: "AVRUPA", lat: 41.0343, lon: 28.6801, pop: "978 Bin" },
-        { name: "Küçükçekmece", side: "AVRUPA", lat: 41.0000, lon: 28.7800, pop: "792 Bin" },
-        { name: "Bağcılar", side: "AVRUPA", lat: 41.0390, lon: 28.8567, pop: "719 Bin" },
-        { name: "Bahçelievler", side: "AVRUPA", lat: 41.0019, lon: 28.8597, pop: "567 Bin" },
-        { name: "Başakşehir", side: "AVRUPA", lat: 41.0933, lon: 28.8022, pop: "509 Bin" },
-        { name: "Sultangazi", side: "AVRUPA", lat: 41.1069, lon: 28.8667, pop: "532 Bin" },
-        { name: "Gaziosmanpaşa", side: "AVRUPA", lat: 41.0575, lon: 28.9156, pop: "483 Bin" },
-        { name: "Eyüpsultan", side: "AVRUPA", lat: 41.0478, lon: 28.9333, pop: "420 Bin" },
-        { name: "Kağıthane", side: "AVRUPA", lat: 41.0811, lon: 28.9722, pop: "445 Bin" },
-        { name: "Sarıyer", side: "AVRUPA", lat: 41.1667, lon: 29.0500, pop: "344 Bin" },
-        { name: "Avcılar", side: "AVRUPA", lat: 40.9792, lon: 28.7214, pop: "437 Bin" },
-        { name: "Beylikdüzü", side: "AVRUPA", lat: 41.0028, lon: 28.6411, pop: "409 Bin" },
-        { name: "Büyükçekmece", side: "AVRUPA", lat: 41.0200, lon: 28.5800, pop: "276 Bin" },
-        { name: "Zeytinburnu", side: "AVRUPA", lat: 40.9944, lon: 28.9042, pop: "280 Bin" },
-        { name: "Esenler", side: "AVRUPA", lat: 41.0431, lon: 28.8761, pop: "427 Bin" },
-        { name: "Güngören", side: "AVRUPA", lat: 41.0219, lon: 28.8722, pop: "269 Bin" },
-        { name: "Bayrampaşa", side: "AVRUPA", lat: 41.0458, lon: 28.9119, pop: "268 Bin" },
-        { name: "Arnavutköy", side: "AVRUPA", lat: 41.1856, lon: 28.7406, pop: "336 Bin" },
-        { name: "Silivri", side: "AVRUPA", lat: 41.0739, lon: 28.2464, pop: "221 Bin" },
-        { name: "Çatalca", side: "AVRUPA", lat: 41.1436, lon: 28.4614, pop: "80 Bin" }
-    ];
+    let activePageId = 'page-home';
+    let lastTimeBackButtonViaApp = 0;
 
-    let map = L.map('map', { zoomControl: false }).setView([41.0082, 28.9784], 11);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '© OpenStreetMap'
-    }).addTo(map);
-
-    let activeMarker = null;
-    let userCoords = null;
-    let selectedPlace = null;
-    let searchTimeout = null;
-
-    function showToast(msg) {
-        const t = document.getElementById('toast');
-        t.textContent = msg;
-        t.style.display = 'block';
-        setTimeout(() => { t.style.display = 'none'; }, 2500);
-    }
-
-    function switchView(viewName, el) {
-        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        document.getElementById('view-' + viewName).classList.add('active');
-        if (el) el.classList.add('active');
-        if (viewName === 'map') setTimeout(() => map.invalidateSize(), 150);
-        if (viewName === 'favs') renderFavorites();
-    }
-
-    function selectLocation(lat, lon, title, addr) {
-        switchView('map', document.querySelectorAll('.nav-item')[0]);
-        map.setView([lat, lon], 16);
-        if (activeMarker) map.removeLayer(activeMarker);
-        activeMarker = L.marker([lat, lon]).addTo(map);
-        
-        selectedPlace = { lat, lon, title, addr };
-        document.getElementById('placeTitle').textContent = title;
-        document.getElementById('placeAddr').textContent = addr;
-        document.getElementById('yandexNavBtn').href = `https://yandex.com.tr/harita/?rtext=~${lat},${lon}&rtt=auto`;
-        document.getElementById('placeCard').style.display = 'block';
-    }
-
-    function closePlaceCard() {
-        document.getElementById('placeCard').style.display = 'none';
-    }
-
-    map.on('click', function(e) {
-        const { lat, lng } = e.latlng;
-        selectLocation(lat.toFixed(5), lng.toFixed(5), "Haritadan Seçilen Nokta", `Koordinat: ${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+    // --- KLAVYEDEN KOPYALAMA VE İNCELE KISAYOL ENGELLENMESİ ---
+    document.addEventListener("keydown", function(e) {
+        if (e.ctrlKey && (e.key === 'c' || e.key === 'u' || e.key === 'a' || e.key === 's')) {
+            e.preventDefault();
+        }
+        if (e.keyCode === 123) { // F12 engelleme
+            e.preventDefault();
+        }
     });
 
-    function locateUser() {
-        if (!navigator.geolocation) {
-            showToast("Konum servisi desteklenmiyor.");
-            return;
-        }
-        showToast("Konumunuz bulunuyor...");
-        navigator.geolocation.getCurrentPosition(pos => {
-            const { latitude, longitude } = pos.coords;
-            userCoords = { lat: latitude, lon: longitude };
-            selectLocation(latitude, longitude, "Mevcut Konumunuz", "GPS ile doğrulandı");
-        }, () => {
-            showToast("Konum izni alınamadı.");
+    // --- SAYFA YÖNLENDİRME SİSTEMİ ---
+    function navigateTo(pageId) {
+        activePageId = pageId;
+        document.querySelectorAll('.page').forEach(page => {
+            page.classList.remove('active');
         });
+        const targetPage = document.getElementById(pageId);
+        if (targetPage) {
+            targetPage.classList.add('active');
+            targetPage.scrollTop = 0;
+        }
+
+        if (pageId === 'page-harita') {
+            setTimeout(initMap, 200);
+        }
     }
 
-    function handleSearch(query) {
-        const clearBtn = document.getElementById('clearSearch');
-        const resultsBox = document.getElementById('searchResults');
-        clearBtn.style.display = query.length > 0 ? 'block' : 'none';
-        
-        clearTimeout(searchTimeout);
-        if (query.trim().length < 2) {
-            resultsBox.style.display = 'none';
-            return;
-        }
+    // --- AÇILIŞ ANİMASYONU ---
+    document.addEventListener("DOMContentLoaded", function() {
+        navigateTo('page-home');
 
-        searchTimeout = setTimeout(async () => {
-            try {
-                // Photon API (Ücretsiz, hızlı OpenStreetMap arama motoru - İstanbul odaklı)
-                const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query + ' Istanbul')}&lat=41.0082&lon=28.9784&limit=8`;
-                const res = await fetch(url);
-                const data = await res.json();
-                
-                resultsBox.innerHTML = '';
-                if (!data.features || data.features.length === 0) {
-                    resultsBox.innerHTML = '<div class="result-item"><div class="result-title">Sonuç bulunamadı</div></div>';
-                } else {
-                    data.features.forEach(f => {
-                        const p = f.properties;
-                        const [lon, lat] = f.geometry.coordinates;
-                        const name = p.name || p.street || "Konum";
-                        const sub = [p.district, p.city, p.state].filter(Boolean).join(', ');
-                        const item = document.createElement('div');
-                        item.className = 'result-item';
-                        item.innerHTML = `<div class="result-title">${name}</div><div class="result-sub">${sub || 'İstanbul'}</div>`;
-                        item.onclick = () => {
-                            selectLocation(lat, lon, name, sub || 'İstanbul');
-                            resultsBox.style.display = 'none';
-                        };
-                        resultsBox.appendChild(item);
-                    });
+        setTimeout(function() {
+            const splash = document.getElementById('splash-screen');
+            if(splash) {
+                splash.classList.add('hidden');
+            }
+        }, 2200);
+    });
+
+    // --- CAPACITOR TELEFON GERİ TUŞU KONTROLÜ ---
+    document.addEventListener('deviceready', () => {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+            const { App, Toast } = window.Capacitor.Plugins;
+
+            App.addListener('backButton', async () => {
+                // Eğer kullanıcı ana sayfada değilse, önce ana sayfaya döndür
+                if (activePageId !== 'page-home') {
+                    navigateTo('page-home');
+                    return;
                 }
-                resultsBox.style.display = 'block';
-            } catch (e) {
-                console.error(e);
-            }
-        }, 350);
-    }
 
-    function clearSearchInput() {
-        document.getElementById('searchInput').value = '';
-        document.getElementById('clearSearch').style.display = 'none';
-        document.getElementById('searchResults').style.display = 'none';
-    }
+                // Ana sayfadaysa çift basma kontrolü yap
+                const currentTime = new Date().getTime();
 
-    function searchCategory(keyword, el) {
-        document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
-        el.classList.add('active');
-        const center = map.getCenter();
-        const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(keyword)}&lat=${center.lat}&lon=${center.lng}&limit=10`;
-        showToast(`Yakındaki ${keyword} noktaları aranıyor...`);
-        fetch(url).then(r => r.json()).then(data => {
-            if (data.features && data.features.length > 0) {
-                const first = data.features[0];
-                const [lon, lat] = first.geometry.coordinates;
-                selectLocation(lat, lon, first.properties.name || keyword.toUpperCase(), first.properties.street || "Harita Merkezi Yakını");
-            } else {
-                showToast("Bu bölgede sonuç bulunamadı.");
-            }
-        });
-    }
+                // 2000 milisaniye (2 saniye) içinde tekrar basılırsa uygulamadan çık
+                if (currentTime - lastTimeBackButtonViaApp < 2000) {
+                    App.exitApp();
+                } else {
+                    lastTimeBackButtonViaApp = currentTime;
 
-    function filterDistricts(side, el) {
-        if (el) {
-            document.querySelectorAll('.side-tab').forEach(t => t.classList.remove('active'));
-            el.classList.add('active');
+                    // Instagram tarzı Toast bildirimi
+                    if (Toast) {
+                        await Toast.show({
+                            text: 'Çıkmak için tekrar geri basın',
+                            duration: 'short',
+                            position: 'bottom'
+                        });
+                    }
+                }
+            });
         }
-        const grid = document.getElementById('districtGrid');
-        grid.innerHTML = '';
-        const list = side === 'ALL' ? DISTRICTS : DISTRICTS.filter(d => d.side === side);
-        list.forEach(d => {
-            const card = document.createElement('div');
-            card.className = 'district-card';
-            card.innerHTML = `
-                <div class="district-name">${d.name}</div>
-                <div class="district-meta"><span>${d.side}</span><span>${d.pop}</span></div>
-            `;
-            card.onclick = () => selectLocation(d.lat, d.lon, d.name + " İlçesi", `${d.side} Yakası • Nüfus: ${d.pop}`);
-            grid.appendChild(card);
-        });
-    }
+    });
 
-    function saveCurrentFavorite() {
-        if (!selectedPlace) return;
-        let favs = JSON.parse(localStorage.getItem('ist_sende_favs') || '[]');
-        favs.unshift(selectedPlace);
-        localStorage.setItem('ist_sende_favs', JSON.stringify(favs.slice(0, 30)));
-        showToast("Kayıtlı yerlere eklendi!");
-    }
+    // --- LEAFLET İNTERAKTİF HARİTA KURULUMU ---
+    let mapInitialized = false;
+    let map;
 
-    function renderFavorites() {
-        const list = document.getElementById('favList');
-        let favs = JSON.parse(localStorage.getItem('ist_sende_favs') || '[]');
-        if (favs.length === 0) {
-            list.innerHTML = '<div style="text-align:center;color:#94a3b8;margin-top:40px;">Henüz kayıtlı konumunuz yok. Haritadan bir yer seçip kaydedebilirsiniz.</div>';
-            return;
+    const poiList = [
+        { name: "Ayasofya-i Kebir Cami", lat: 41.0086, lng: 28.9802 },
+        { name: "Topkapı Sarayı", lat: 41.0115, lng: 28.9833 },
+        { name: "Dolmabahçe Sarayı", lat: 41.0391, lng: 28.9983 },
+        { name: "Galata Kulesi", lat: 41.0256, lng: 28.9741 },
+        { name: "Yerebatan Sarnıcı", lat: 41.0084, lng: 28.9779 },
+        { name: "Miniatürk", lat: 41.0602, lng: 28.9488 },
+        { name: "Pierre Loti Tepesi", lat: 41.0535, lng: 28.9338 },
+        { name: "Kız Kulesi", lat: 41.0211, lng: 29.0041 },
+        { name: "Beylerbeyi Sarayı", lat: 41.0427, lng: 29.0415 },
+        { name: "Büyük Çamlıca Tepesi", lat: 41.0283, lng: 29.0662 },
+        { name: "Anadolu Kavağı", lat: 41.1731, lng: 29.0886 }
+    ];
+
+    function initMap() {
+        if (!mapInitialized) {
+            map = L.map('map').setView([41.015137, 28.979530], 11);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 18,
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            poiList.forEach(poi => {
+                L.marker([poi.lat, poi.lng])
+                    .addTo(map)
+                    .bindPopup(`<b>${poi.name}</b><br><a href="https://www.google.com/maps/search/${encodeURIComponent(poi.name)}" target="_blank" style="color:#0284c7;">Yol Tarifi Al</a>`);
+            });
+
+            mapInitialized = true;
+        } else {
+            map.invalidateSize();
         }
-        list.innerHTML = '';
-        favs.forEach((f, idx) => {
-            const card = document.createElement('div');
-            card.className = 'info-card';
-            card.innerHTML = `
-                <div class="info-left" onclick="selectLocation(${f.lat}, ${f.lon}, '${f.title.replace(/'/g, "")}', '${f.addr.replace(/'/g, "")}')" style="cursor:pointer;flex:1;">
-                    <div class="info-icon" style="background:rgba(225,29,72,0.15);color:#e11d48;"><i class="fa-solid fa-location-dot"></i></div>
-                    <div>
-                        <div style="font-weight:700;font-size:14px;">${f.title}</div>
-                        <div style="font-size:11px;color:#94a3b8;">${f.addr}</div>
-                    </div>
-                </div>
-                <button onclick="deleteFav(${idx})" style="background:none;border:none;color:#ef4444;font-size:16px;padding:8px;cursor:pointer;"><i class="fa-solid fa-trash"></i></button>
-            `;
-            list.appendChild(card);
-        });
     }
-
-    function deleteFav(idx) {
-        let favs = JSON.parse(localStorage.getItem('ist_sende_favs') || '[]');
-        favs.splice(idx, 1);
-        localStorage.setItem('ist_sende_favs', JSON.stringify(favs));
-        renderFavorites();
-        showToast("Kayıt silindi.");
-    }
-
-    filterDistricts('ALL');
 </script>
+
 </body>
 </html>
