@@ -31,6 +31,13 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Apply App Icon & Splash Background
+        run: |
+          RES="android/app/src/main/res"
+          cp -r resources/android/res/* "$RES/"
+          # Varsayilan Capacitor acilis gorsellerini uygulamanin kendi arka planiyla degistir
+          find "$RES" -type f -name "splash.png" -exec cp resources/splash.png {} \;
+
       - name: Add Location Permissions to AndroidManifest
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
@@ -48,15 +55,21 @@ jobs:
           keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias istanbulsende -storepass 123456 -keypass 123456 -dname "CN=NoveriaX, OU=Mobile, O=NoveriaX, L=Istanbul, S=Istanbul, C=TR"
           jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release-key.jks -storepass 123456 android/app/build/outputs/bundle/release/app-release.aab istanbulsende
 
+      - name: Rename Outputs to App Name
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Istanbul-Sende.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/Istanbul-Sende.aab
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: IstanbulSende-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Istanbul-Sende-APK
+          path: dist/Istanbul-Sende.apk
 
       - name: Upload AAB Artifact (Google Play)
         uses: actions/upload-artifact@v4
         with:
-          name: IstanbulSende-AAB
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          name: Istanbul-Sende-AAB
+          path: dist/Istanbul-Sende.aab
 
