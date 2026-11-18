@@ -52,7 +52,7 @@ jobs:
 
       - name: Sign Release AAB (Test Keystore for Play Store / Testing)
         run: |
-          keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias istanbulsende -storepass 123456 -keypass 123456 -dname "CN=NoveriaX, OU=Mobile, O=NoveriaX, L=Istanbul, S=Istanbul, C=TR"
+          keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias istanbulsende -storepass 123456 -keypass 123456 -dname "CN=Kocaman Yazilim, OU=Mobile, O=Kocaman Yazilim, L=Istanbul, S=Istanbul, C=TR"
           jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release-key.jks -storepass 123456 android/app/build/outputs/bundle/release/app-release.aab istanbulsende
 
       - name: Rename Outputs to App Name
