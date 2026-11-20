@@ -403,6 +403,9 @@
             line-height: 1.5;
         }
     
+        .list-left .lbl { display: flex; flex-direction: column; gap: 2px; }
+        .list-left .src { font-size: 11px; font-weight: 400; color: #64748b; }
+        #official-sources a { color: #38bdf8; text-decoration: underline; display: block; word-break: break-all; }
         #app-toast {
             position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%);
             background: rgba(15,23,42,0.95); color: #fff; padding: 10px 18px;
@@ -483,7 +486,7 @@
             <div class="footer-info-box">
                 <div class="footer-title">İstanbul her zaman sende</div>
                 <div class="footer-notice">
-                    <strong>Önemli Bilgilendirme:</strong> Bu web sitesi hiçbir kamu kurum veya kuruluşu ile resmi bağı bulunmayan, bağımsız bir açık kaynak yönlendirme rehberidir. Sitedeki bağlantılar kullanıcıları doğrudan ilgili kurumların resmi adreslerine ulaştırır.
+                    <strong>Önemli Bilgilendirme:</strong> Bu uygulama hiçbir kamu kurum veya kuruluşu ile resmi bağı bulunmayan, bağımsız bir yönlendirme rehberidir. Uygulamadaki bilgiler ilgili kurumların kendi sitelerinden gösterilir; her bağlantının altında kaynak adresi yazar. Güncel bilgi için kurumun resmi sitesine bakın.
                 </div>
             </div>
         </div>
@@ -499,10 +502,10 @@
         </div>
         <div class="content">
             <div class="list-menu">
-                <a href="https://www.eczaneler.gen.tr/nobetci-istanbul-sultanbeyli" class="list-card">
+                <a href="https://www.turkiye.gov.tr/saglik-titck-nobetci-eczane-sorgulama" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-red"><i class="fa-solid fa-pills"></i></div>
-                        <span>Nöbetçi Eczane</span>
+                        <span>Nöbetçi Eczane (e-Devlet)</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
@@ -656,7 +659,7 @@
                 <a href="https://istanbul.yogunlukharitasi.com/" class="list-card">
                     <div class="list-left">
                         <div class="icon-box bg-red"><i class="fa-solid fa-map-location"></i></div>
-                        <span>İBB Yoğunluk Trafik Haritası</span>
+                        <span>Trafik Yoğunluk Haritası</span>
                     </div>
                     <i class="fa-solid fa-chevron-right arrow"></i>
                 </a>
@@ -853,11 +856,12 @@
                     <li>Zaman kazandırır</li>
                     <li>Mobil uyumlu ve pratik kullanım</li>
                     <li>Farklı hizmetleri tek yerde toplar</li>
-                    <li>Ücretsiz danışmanlık</li>
                 </ul>
                 <div style="margin-top:20px; padding-top:15px; border-top:1px solid rgba(255,255,255,0.1); font-size:11px; color:#64748b;">
                     <strong>Bilgilendirme:</strong> Bu uygulama resmi bir kurum değildir. Resmi kurumlara ait hizmetlere yönlendirme yapar.<br><br>
                     <strong>Kaynaklar ve Atıflar:</strong> Harita verisi © OpenStreetMap katkıcıları (ODbL). Harita kütüphanesi Leaflet (BSD-2). Simgeler Font Awesome Free (CC BY 4.0). Fotoğraflar Unsplash. Hava durumu bilgisi MGM, diğer bilgiler ilgili kurumların kendi sitelerinden gösterilir; marka ve logoların hakları sahiplerine aittir.<br><br>
+                    <strong>Resmi kaynak bağlantıları:</strong> Uygulamadaki bilgiler aşağıdaki kurumların kendi internet sitelerinden gösterilir. Güncel ve doğru bilgi için her zaman ilgili kurumun sitesine bakın.
+                    <div id="official-sources" style="margin:8px 0 14px 0; line-height:2;"></div>
                     <strong>Geliştirici:</strong> ykocaman59
                 </div>
             </div>
@@ -1016,6 +1020,56 @@
             label.textContent = original;
         }
     }
+
+
+    // --- KAYNAK ŞEFFAFLIĞI: her bağlantının hangi siteye gittiği görünür ---
+    function setupSourceInfo() {
+        const seen = {};
+        document.querySelectorAll('a.list-card[href^="http"]').forEach(a => {
+            let host = '';
+            try { host = new URL(a.getAttribute('href')).hostname.replace(/^www\./, ''); } catch (e) { return; }
+            const left = a.querySelector('.list-left');
+            const span = left && left.querySelector('span');
+            if (span && !left.querySelector('.lbl')) {
+                const wrap = document.createElement('div');
+                wrap.className = 'lbl';
+                span.parentNode.insertBefore(wrap, span);
+                wrap.appendChild(span);
+                const small = document.createElement('div');
+                small.className = 'src';
+                small.textContent = host;
+                wrap.appendChild(small);
+            }
+            if (!/google\.com$/.test(host)) { seen[host] = true; }
+        });
+        // Hava durumu kartı MGM'ye gider (adres konuma göre sonradan oluşur)
+        const wl = document.getElementById('weather-link');
+        if (wl) {
+            const left = wl.querySelector('.list-left');
+            const span = left && left.querySelector('span');
+            if (span && !left.querySelector('.lbl')) {
+                const wrap = document.createElement('div');
+                wrap.className = 'lbl';
+                span.parentNode.insertBefore(wrap, span);
+                wrap.appendChild(span);
+                const small = document.createElement('div');
+                small.className = 'src';
+                small.textContent = 'mgm.gov.tr';
+                wrap.appendChild(small);
+            }
+            seen['mgm.gov.tr'] = true;
+        }
+        const box = document.getElementById('official-sources');
+        if (box) {
+            Object.keys(seen).sort().forEach(h => {
+                const link = document.createElement('a');
+                link.href = 'https://' + h + '/';
+                link.textContent = 'https://' + h + '/';
+                box.appendChild(link);
+            });
+        }
+    }
+    document.addEventListener('DOMContentLoaded', setupSourceInfo);
 
     // --- TELEFON GERİ TUŞU ---
     let backListenerAdded = false;
